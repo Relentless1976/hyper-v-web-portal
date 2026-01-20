@@ -1,0 +1,170 @@
+using Newtonsoft.Json;
+
+namespace HyperVService.Models;
+
+/// <summary>
+/// 서버 설정
+/// </summary>
+public class ServerConfig
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public string Type { get; set; } = "internal"; // internal or external
+    public string Hostname { get; set; } = "localhost";
+    public int Port { get; set; } = 5986;
+    public string Username { get; set; } = "";
+    public string Password { get; set; } = "";
+    public bool UseSsl { get; set; } = true;
+    
+    [JsonIgnore]
+    public bool IsLocal => Type == "internal" || Hostname == "localhost" || string.IsNullOrEmpty(Hostname);
+}
+
+/// <summary>
+/// VM 정보
+/// </summary>
+public class VmInfo
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string State { get; set; } = "";
+    public int CPUUsage { get; set; }
+    public int ProcessorCount { get; set; }
+    public long MemoryAssigned { get; set; }
+    public long MemoryDemand { get; set; }
+    public string Uptime { get; set; } = "";
+    public string Status { get; set; } = "";
+    public int Generation { get; set; }
+}
+
+/// <summary>
+/// VM 네트워크 정보
+/// </summary>
+public class VmNetworkInfo
+{
+    [JsonProperty("ip")]
+    public string Ip { get; set; } = "";
+    
+    [JsonProperty("port")]
+    public int Port { get; set; } = 3389;
+}
+
+/// <summary>
+/// 스냅샷 정보
+/// </summary>
+public class SnapshotInfo
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string CreatedAt { get; set; } = "";
+    public string? ParentSnapshotId { get; set; }
+    public string? ParentSnapshotName { get; set; }
+}
+
+/// <summary>
+/// 서버 리소스 사용량
+/// </summary>
+public class ServerResources
+{
+    [JsonProperty("cpuUsage")]
+    public double CpuUsage { get; set; }
+    
+    [JsonProperty("cpuCores")]
+    public int CpuCores { get; set; }
+    
+    [JsonProperty("cpuThreads")]
+    public int CpuThreads { get; set; }
+    
+    [JsonProperty("memoryTotal")]
+    public long MemoryTotal { get; set; }
+    
+    [JsonProperty("memoryUsed")]
+    public long MemoryUsed { get; set; }
+    
+    [JsonProperty("memoryUsage")]
+    public double MemoryUsage { get; set; }
+    
+    [JsonProperty("uptime")]
+    public string Uptime { get; set; } = "";
+    
+    [JsonProperty("disks")]
+    public List<DiskInfo> Disks { get; set; } = new();
+}
+
+/// <summary>
+/// 디스크 정보
+/// </summary>
+public class DiskInfo
+{
+    [JsonProperty("letter")]
+    public string Letter { get; set; } = "";
+    
+    [JsonProperty("total")]
+    public long Total { get; set; }
+    
+    [JsonProperty("used")]
+    public long Used { get; set; }
+    
+    [JsonProperty("usage")]
+    public double Usage { get; set; }
+}
+
+/// <summary>
+/// 연결 테스트 결과
+/// </summary>
+public class ConnectionTestResult
+{
+    public bool Success { get; set; }
+    public string Message { get; set; } = "";
+    public string? Hostname { get; set; }
+    public int VmCount { get; set; }
+}
+
+/// <summary>
+/// API 요청 모델
+/// </summary>
+public class RegisterServerRequest
+{
+    public int ServerId { get; set; }
+    public ServerConfig Config { get; set; } = new();
+}
+
+public class VmActionRequest
+{
+    public int ServerId { get; set; }
+    public string VmId { get; set; } = "";
+}
+
+public class CreateSnapshotRequest
+{
+    public int ServerId { get; set; }
+    public string VmId { get; set; } = "";
+    public string Name { get; set; } = "";
+}
+
+public class SnapshotActionRequest
+{
+    public int ServerId { get; set; }
+    public string VmId { get; set; } = "";
+    public string SnapshotId { get; set; } = "";
+}
+
+/// <summary>
+/// API 응답 모델
+/// </summary>
+public class ApiResponse<T>
+{
+    public bool Success { get; set; }
+    public T? Data { get; set; }
+    public string Message { get; set; } = "";
+
+    public static ApiResponse<T> Ok(T data, string message = "")
+    {
+        return new ApiResponse<T> { Success = true, Data = data, Message = message };
+    }
+
+    public static ApiResponse<T> Error(string message)
+    {
+        return new ApiResponse<T> { Success = false, Message = message };
+    }
+}
